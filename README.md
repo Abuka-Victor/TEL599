@@ -47,7 +47,7 @@ The ground station has four modes, selected over USB serial at 115200 baud:
 
 In free space, the 3.9 dB average gain means about 1.6 times the range from the same drone radio, or the same range with about 60 % less transmit power.
 
-## Repository contents
+## Repository Code contents
 
 | Folder | Contents |
 |---|---|
