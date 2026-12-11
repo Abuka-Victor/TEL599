@@ -1,0 +1,21 @@
+{
+ "duration_s": 138.5,
+ "expected": 704,
+ "received": 685,
+ "lost": 19,
+ "pdr": 97.3,
+ "crc_fail": 0,
+ "interval_median_ms": 197.0,
+ "interval_mean_ms": 202.5,
+ "rssi_min": -77.0,
+ "rssi_max": -33.0,
+ "rssi_mean": -53.3,
+ "rssi_median": -49.0,
+ "snr_min": 7.5,
+ "snr_max": 12.25,
+ "snr_mean": 9.82,
+ "snr_std": 0.34,
+ "loss_events": 18,
+ "max_consecutive_lost": 2,
+ "lost_when_rssi_below_m65": 3
+}

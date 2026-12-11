@@ -1,0 +1,24 @@
+(version 1)
+
+# Keep ground pour away from 50-ohm RF lines (grounded-coplanar effects are small at 915 MHz,
+# but a fixed gap keeps the impedance close to the microstrip value used in the design).
+(rule "RF to pour"
+	(constraint clearance (min 0.5mm))
+	(condition "A.NetClass == 'RF' && B.Type == 'Zone'"))
+
+(rule "RF track width"
+	(constraint track_width (min 0.17mm) (opt 0.36mm))
+	(condition "A.NetClass == 'RF'"))
+
+# Edge-launch SMA connectors and the USB-C receptacle sit on the board edge by design.
+(rule "Edge-mount connectors"
+	(severity ignore)
+	(constraint edge_clearance (min 0mm))
+	(condition "A.memberOfFootprint('J*') || B.memberOfFootprint('J*')"))
+
+# The ESP32-S3 module antenna and the USB-C receptacle deliberately overhang the board edge,
+# so their own silkscreen outline crosses Edge.Cuts (fab clips it). Nothing else is waived.
+(rule "Overhanging parts silk"
+	(severity ignore)
+	(constraint silk_clearance)
+	(condition "A.memberOfFootprint('U2') || A.memberOfFootprint('J6') || B.memberOfFootprint('U2') || B.memberOfFootprint('J6')"))

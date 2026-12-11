@@ -1,0 +1,4 @@
+numpy
+matplotlib
+tensorflow        # tested with 2.20
+pyserial          # tools/gslog.py

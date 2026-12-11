@@ -1,0 +1,33 @@
+{
+  "codebook_beams": 12,
+  "codebook_peaks_deg": [
+    -90.0,
+    -73.0,
+    -58.0,
+    -44.5,
+    -30.0,
+    -17.5,
+    0.0,
+    17.5,
+    30.0,
+    44.5,
+    58.0,
+    73.0
+  ],
+  "features": 24,
+  "params": 1532,
+  "macs": 1472,
+  "acc_float32": 0.8611,
+  "acc_int8": 0.8469,
+  "acc_random": 0.0833,
+  "acc_top3": 0.9975,
+  "acc_strongest_sounded": 0.3841,
+  "acc_fixed_broadside": 0.1405,
+  "mean_gain_penalty_db": 0.469,
+  "p90_gain_penalty_db": 0.192,
+  "mean_gain_penalty_greedy_db": 1.657,
+  "mean_gain_penalty_fixed_db": 12.166,
+  "soundings_per_decision": 6,
+  "tflite_f32_bytes": 8320,
+  "tflite_int8_bytes": 5656
+}

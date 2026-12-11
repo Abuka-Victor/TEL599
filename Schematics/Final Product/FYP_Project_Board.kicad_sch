@@ -1,0 +1,328 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "ffe4a0a3-128b-547f-a5f3-719660b8f45b")
+	(paper "A3")
+	(title_block
+		(title "ML-Optimized Beamforming Ground Station (915 MHz)")
+		(date "2026-12-11")
+		(rev "1.0")
+		(company "University of Ibadan - Dept. of Electrical and Electronic Engineering")
+		(comment 1 "TEL 599 Final-Year Project: ML-Optimized Beamforming for Drone Communications")
+		(comment 2 "Victor Chimere Abuka (231398) - Supervisor: Dr Adetoyi")
+		(comment 3 "915 MHz 4-element switched-line beamforming ground station, single-board version")
+	)
+	(lib_symbols)
+	(sheet
+		(at 25 120)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "5b3e0d3f-7dab-5fc2-b826-318573700bc7")
+		(property "Sheetname" "Power and USB"
+			(at 25 119.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power_usb.kicad_sch"
+			(at 25 150.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 120 120)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "01f14052-33a4-5e3a-b797-9ca883167445")
+		(property "Sheetname" "ESP32-S3 Controller"
+			(at 120 119.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 120 150.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 215 120)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "249755b8-ceed-53bc-82cd-57b263f37d57")
+		(property "Sheetname" "Combiner and LoRa Receiver"
+			(at 215 119.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "combiner_lora.kicad_sch"
+			(at 215 150.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "4")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 310 120)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "497962a8-b71f-53e5-9b50-bfcc9cb88f9f")
+		(property "Sheetname" "Phase Shifter Channel 1"
+			(at 310 119.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "channel1.kicad_sch"
+			(at 310 150.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "5")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 25 165)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "89799a3c-7099-5eee-8975-4c0e4216fc66")
+		(property "Sheetname" "Phase Shifter Channel 2"
+			(at 25 164.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "channel2.kicad_sch"
+			(at 25 195.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 120 165)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "eb3fb065-7da0-5ca2-bca2-d0906a86f7a7")
+		(property "Sheetname" "Phase Shifter Channel 3"
+			(at 120 164.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "channel3.kicad_sch"
+			(at 120 195.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "7")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 215 165)
+		(size 80 30)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "487c0257-64db-5b68-9e2b-f5d2d0f03ce2")
+		(property "Sheetname" "Phase Shifter Channel 4"
+			(at 215 164.2884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "channel4.kicad_sch"
+			(at 215 195.5884 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "FYP_Project_Board"
+				(path "/ffe4a0a3-128b-547f-a5f3-719660b8f45b"
+					(page "8")
+				)
+			)
+		)
+	)
+	(text "ML-OPTIMIZED BEAMFORMING GROUND STATION - SINGLE-BOARD (FAB-READY) VERSION\n\nSignal chain:  ANT1..ANT4 (printed dipoles, SMA)  ->  2-bit switched-line phase shifter per element\n(4x HMC349ALP4CE, 90 deg + 180 deg microstrip delay lines)  ->  3x on-PCB Wilkinson 4:1 combiner\n->  RFM95W (SX1276) LoRa receiver at 915 MHz  ->  ESP32-S3 (INT8 beam-selection network, TFLM).\n\nThis board integrates on one 4-layer PCB what the prototype built from HMC349 modules, RG316 delay\ncables, a packaged SMA combiner and an ESP32-S3-DevKitC-1, removing most connectors and cable loss\n(report Section 3.6.4 and Recommendation 3). The GPIO assignment is unchanged, so the prototype\nfirmware runs as-is (enable USB CDC On Boot for the native USB port).\n\nBoard: 4 layers, 1.6 mm, JLC04161H-7628 stackup. L1 RF + components, L2 solid GND,\nL3 +5V / +3V3 planes, L4 control routing + GND. 50 ohm = 0.36 mm, 70.7 ohm = 0.18 mm on L1.\nAfter assembly re-measure all 16 channel states on a VNA (J5 RF_TEST) and rebuild the codebook."
+		(exclude_from_sim no)
+		(at 25 30 0)
+		(effects
+			(font
+				(size 2.2 2.2)
+			)
+			(justify left top)
+		)
+		(uuid "47ed336f-7d15-5b41-adde-8a726c353d99")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

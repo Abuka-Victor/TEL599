@@ -1,0 +1,5 @@
+{"test":"T6 TFLM benchmark","board":"ESP32-S3 @ 240 MHz","library":"TensorFlowLite_ESP32 (Arduino)",
+ "model_bytes_per_tensor":4168,"arena_used_bytes":812,"arena_allocated":8192,"free_heap":346852,
+ "latency_us":220.7,"latency_us_first_run_per_channel_model":192.1,"selftest":"8/8 (per-tensor); 6/8 with per-channel model",
+ "accuracy_int8_per_channel":0.8608,"accuracy_int8_per_tensor":0.856,"same_test_set_n":8000,
+ "note":"per-channel FC weights not supported by library; model re-quantised per-tensor"}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beam Viewer – 12-beam array – ML-Optimized Beamforming for Drone Communications</title>
+<style>
+  :root {
+    --bg: #0F1A30; --panel: #17243F; --panel2: #1D2C4B; --line: #2C3B5C;
+    --text: #EEF1F6; --muted: #A9B4C8; --accent: #8FD9B0; --warn: #F4A259; --lobe: #6FA8FF;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  header { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 20px; margin: 0; font-weight: 650; }
+  header .sub { color: var(--muted); font-size: 14px; }
+  .spacer { flex: 1; }
+  .status { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--panel2); color: var(--muted); }
+  .status.live { color: #0F1A30; background: var(--accent); font-weight: 600; }
+  .status.replay { color: #0F1A30; background: var(--warn); font-weight: 600; }
+  button { font: inherit; font-size: 14px; color: var(--text); background: var(--panel2); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button.primary { background: var(--accent); color: #0F1A30; border-color: var(--accent); font-weight: 650; }
+  button:disabled { opacity: .45; cursor: default; }
+  main { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(330px, 1fr); gap: 18px; padding: 18px 22px; height: calc(100% - 66px); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .left { display: grid; grid-template-rows: minmax(0, 1fr) 150px; gap: 18px; min-height: 0; }
+  .right { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: auto; }
+  .polar-wrap { display: flex; flex-direction: column; min-height: 0; }
+  .head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .caption { font-size: 16px; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #polar { flex: 1; min-height: 0; }
+  .big { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .big .v { font-size: 30px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .big .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
+  .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; }
+  .bar { display: grid; grid-template-columns: 30px 1fr 58px; align-items: center; gap: 8px; font-size: 13px; }
+  .bar .track { height: 16px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; background: var(--lobe); border-radius: 4px; transition: width .25s; }
+  .bar.active .fill { background: var(--accent); }
+  .bar .val { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  .bar.active .val, .bar.active .name { color: var(--text); font-weight: 650; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  #log { font-family: Consolas, Menlo, monospace; font-size: 12.5px; color: var(--muted); max-height: 150px; overflow: auto; white-space: pre-wrap; margin: 0; }
+  ol.how { margin: 0; padding-left: 20px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  ol.how b { color: var(--text); font-weight: 600; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; width: min(760px, 92vw); }
+  dialog textarea { width: 100%; height: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; font-family: Consolas, monospace; font-size: 13px; padding: 10px; }
+  dialog .controls { justify-content: flex-end; margin-top: 12px; }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; height: auto; } .left { grid-template-rows: 480px 150px; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Beam Viewer · 915 MHz 12-beam array</h1>
+    <div class="sub">TEL 599 · Victor Chimere Abuka · University of Ibadan</div>
+  </div>
+  <div class="spacer"></div>
+  <span id="status" class="status">Idle</span>
+  <button id="btnConnect" class="primary">Connect ground station (USB)</button>
+  <button id="btnReplay">Replay outdoor test</button>
+  <button id="btnPaste">Paste a log</button>
+</header>
+<main>
+  <section class="left">
+    <div class="card polar-wrap">
+      <div class="head"><h2>Top view, seen from behind the array</h2><span id="caption" class="caption">Press “Replay outdoor test” or connect the ground station.</span></div>
+      <canvas id="polar" aria-label="Top view of the array with its twelve beams, the active beam and the drone direction"></canvas>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;min-height:0">
+      <h2>Received signal, last 60 packets</h2>
+      <canvas id="trace" style="flex:1;min-height:0" aria-label="RSSI of recent packets"></canvas>
+    </div>
+  </section>
+  <section class="right">
+    <div class="card">
+      <div class="big">
+        <div><div class="v" id="vBeam">–</div><div class="k">Active beam</div></div>
+        <div><div class="v" id="vRssi">–</div><div class="k">RSSI (dBm)</div></div>
+        <div><div class="v" id="vDir">–</div><div class="k">Drone direction</div></div>
+        <div><div class="v" id="vMode">–</div><div class="k">Mode</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Mean RSSI of each beam</h2>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card">
+      <h2>Commands</h2>
+      <div class="controls">
+        <button data-cmd="s" disabled>Sweep</button>
+        <button data-cmd="b 6" disabled>Fixed beam 6</button>
+        <button data-cmd="a" disabled>Adaptive</button>
+        <button data-cmd="m" disabled>ML selector</button>
+      </div>
+    </div>
+    <div class="card"><h2>Beam decisions</h2><pre id="log">No decisions yet.</pre></div>
+    <div class="card">
+      <h2>How it works</h2>
+      <ol class="how">
+        <li><b>Twelve beams.</b> Four printed dipoles, each behind a two-bit phase shifter, combine into one LoRa receiver. Each beam is a set of four phase states chosen from VNA measurements of all sixteen states.</li>
+        <li><b>Sounding.</b> The ground station listens to the drone’s telemetry on several beams and notes the signal strength of each packet.</li>
+        <li><b>Decision.</b> Adaptive mode tries all 12 beams and keeps the strongest. ML mode tries only 6 and lets an 8-bit neural network on the ESP32-S3 pick the best of all 12 in under 0.4 ms.</li>
+        <li><b>Direction.</b> This page matches the beam levels to the predicted patterns to show where the drone is.</li>
+      </ol>
+    </div>
+  </section>
+</main>
+<dialog id="dlg">
+  <h2>Paste a ground-station log</h2>
+  <textarea id="txt" placeholder="t_ms,seq,mode,beam,rssi,snr,crc_ok lines, with #ML and #ADAPT lines"></textarea>
+  <div class="controls"><button id="dlgCancel">Cancel</button><button id="dlgGo" class="primary">Show</button></div>
+</dialog>
+<script>
+const D = {"pat":[[-3.55,-3.55,-3.54,-3.53,-3.52,-3.5,-3.48,-3.45,-3.43,-3.39,-3.36,-3.32,-3.29,-3.25,-3.2,-3.16,-3.12,-3.08,-3.04,-3.0,-2.96,-2.92,-2.89,-2.86,-2.84,-2.82,-2.81,-2.8,-2.81,-2.82,-2.84,-2.87,-2.91,-2.97,-3.04,-3.12,-3.22,-3.34,-3.48,-3.64,-3.83,-4.04,-4.27,-4.54,-4.84,-5.18,-5.57,-6.0,-6.48,-7.02,-7.64,-8.34,-9.14,-10.06,-11.13,-12.41,-13.95,-15.89,-18.45,-22.19,-29.02,-42.28,-25.93,-20.58,-17.3,-14.95,-13.12,-11.63,-10.4,-9.35,-8.44,-7.66,-6.98,-6.38,-5.86,-5.41,-5.02,-4.69,-4.41,-4.18,-4.0,-3.86,-3.77,-3.72,-3.71,-3.74,-3.81,-3.92,-4.06,-4.25,-4.49,-4.76,-5.07,-5.43,-5.83,-6.28,-6.77,-7.32,-7.92,-8.57,-9.29,-10.07,-10.92,-11.84,-12.85,-13.95,-15.15,-16.47,-17.92,-19.51,-21.26,-23.17,-25.22,-27.31,-29.22,-30.58,-31.19,-31.25,-31.14,-31.13,-31.32,-31.7,-32.07,-32.06,-31.24,-29.63,-27.63,-25.59,-23.68,-21.94,-20.37,-18.96,-17.69,-16.53,-15.48,-14.52,-13.64,-12.83,-12.09,-11.4,-10.77,-10.19,-9.65,-9.15,-8.68,-8.25,-7.85,-7.48,-7.14,-6.82,-6.53,-6.25,-6.0,-5.77,-5.55,-5.35,-5.16,-4.99,-4.84,-4.69,-4.56,-4.44,-4.33,-4.23,-4.13,-4.05,-3.97,-3.91,-3.84,-3.79,-3.74,-3.7,-3.66,-3.63,-3.6,-3.57,-3.56,-3.54,-3.53,-3.52,-3.52],[-3.62,-3.61,-3.6,-3.58,-3.55,-3.51,-3.47,-3.42,-3.36,-3.29,-3.22,-3.14,-3.06,-2.97,-2.88,-2.79,-2.69,-2.59,-2.48,-2.38,-2.28,-2.17,-2.07,-1.97,-1.87,-1.77,-1.68,-1.59,-1.51,-1.43,-1.36,-1.3,-1.24,-1.19,-1.15,-1.13,-1.11,-1.1,-1.11,-1.13,-1.16,-1.21,-1.28,-1.36,-1.46,-1.58,-1.72,-1.87,-2.06,-2.26,-2.49,-2.75,-3.04,-3.36,-3.71,-4.09,-4.52,-4.98,-5.49,-6.05,-6.66,-7.34,-8.08,-8.9,-9.81,-10.83,-11.96,-13.25,-14.72,-16.42,-18.45,-20.9,-23.93,-27.5,-29.81,-28.13,-25.3,-23.04,-21.37,-20.14,-19.26,-18.65,-18.27,-18.09,-18.11,-18.33,-18.75,-19.4,-20.32,-21.6,-23.36,-25.87,-29.62,-34.5,-32.26,-26.98,-23.24,-20.49,-18.35,-16.61,-15.15,-13.9,-12.83,-11.9,-11.09,-10.38,-9.75,-9.21,-8.74,-8.33,-7.99,-7.71,-7.48,-7.3,-7.17,-7.09,-7.06,-7.07,-7.14,-7.25,-7.41,-7.62,-7.89,-8.21,-8.58,-9.02,-9.53,-10.12,-10.79,-11.56,-12.45,-13.48,-14.69,-16.13,-17.9,-20.13,-23.11,-27.28,-31.65,-28.72,-24.17,-20.92,-18.51,-16.63,-15.1,-13.83,-12.73,-11.78,-10.95,-10.21,-9.55,-8.96,-8.43,-7.95,-7.51,-7.11,-6.74,-6.41,-6.11,-5.83,-5.57,-5.34,-5.13,-4.93,-4.76,-4.59,-4.45,-4.31,-4.19,-4.09,-3.99,-3.9,-3.83,-3.76,-3.71,-3.66,-3.62,-3.59,-3.57,-3.56,-3.56],[-8.05,-8.04,-8.02,-7.98,-7.92,-7.85,-7.77,-7.67,-7.56,-7.43,-7.3,-7.15,-6.99,-6.82,-6.64,-6.45,-6.26,-6.06,-5.85,-5.64,-5.42,-5.2,-4.98,-4.76,-4.54,-4.32,-4.09,-3.87,-3.66,-3.44,-3.24,-3.03,-2.84,-2.65,-2.46,-2.29,-2.12,-1.97,-1.82,-1.69,-1.57,-1.46,-1.37,-1.29,-1.22,-1.17,-1.14,-1.13,-1.13,-1.16,-1.21,-1.28,-1.37,-1.49,-1.64,-1.82,-2.03,-2.27,-2.55,-2.87,-3.23,-3.64,-4.1,-4.62,-5.2,-5.87,-6.62,-7.47,-8.45,-9.59,-10.94,-12.55,-14.57,-17.19,-20.94,-27.23,-32.78,-24.24,-19.45,-16.41,-14.22,-12.53,-11.19,-10.08,-9.17,-8.4,-7.76,-7.22,-6.77,-6.4,-6.11,-5.88,-5.72,-5.61,-5.56,-5.57,-5.63,-5.74,-5.9,-6.12,-6.39,-6.71,-7.09,-7.53,-8.03,-8.6,-9.24,-9.96,-10.76,-11.67,-12.69,-13.85,-15.17,-16.71,-18.52,-20.7,-23.41,-26.88,-30.84,-31.65,-28.45,-25.44,-23.22,-21.58,-20.34,-19.39,-18.67,-18.14,-17.76,-17.52,-17.39,-17.39,-17.49,-17.69,-18.01,-18.44,-18.98,-19.66,-20.47,-21.44,-22.57,-23.85,-25.19,-26.35,-26.88,-26.4,-25.13,-23.55,-21.98,-20.52,-19.22,-18.05,-17.01,-16.09,-15.25,-14.5,-13.82,-13.2,-12.64,-12.12,-11.65,-11.23,-10.84,-10.48,-10.15,-9.86,-9.59,-9.34,-9.12,-8.92,-8.74,-8.58,-8.44,-8.32,-8.22,-8.13,-8.06,-8.0,-7.96,-7.94,-7.93],[-28.07,-28.13,-28.3,-28.6,-29.04,-29.64,-30.43,-31.45,-32.78,-34.49,-36.63,-38.77,-39.03,-36.57,-33.48,-30.73,-28.4,-26.39,-24.63,-23.07,-21.65,-20.36,-19.17,-18.06,-17.03,-16.06,-15.14,-14.28,-13.45,-12.67,-11.92,-11.21,-10.53,-9.87,-9.25,-8.65,-8.08,-7.53,-7.01,-6.5,-6.02,-5.56,-5.13,-4.71,-4.31,-3.94,-3.58,-3.25,-2.93,-2.64,-2.36,-2.11,-1.87,-1.66,-1.47,-1.3,-1.15,-1.02,-0.92,-0.84,-0.78,-0.75,-0.74,-0.75,-0.79,-0.86,-0.96,-1.08,-1.24,-1.43,-1.65,-1.9,-2.19,-2.52,-2.89,-3.31,-3.77,-4.29,-4.86,-5.5,-6.2,-6.99,-7.87,-8.86,-9.97,-11.24,-12.71,-14.43,-16.48,-18.95,-21.89,-24.65,-24.91,-22.64,-20.15,-18.12,-16.53,-15.28,-14.28,-13.49,-12.86,-12.37,-12.01,-11.74,-11.58,-11.51,-11.52,-11.61,-11.79,-12.04,-12.38,-12.81,-13.33,-13.95,-14.68,-15.55,-16.56,-17.77,-19.21,-20.97,-23.17,-26.0,-29.63,-32.61,-30.67,-27.07,-24.22,-22.05,-20.35,-18.99,-17.87,-16.95,-16.17,-15.52,-14.96,-14.5,-14.12,-13.8,-13.55,-13.35,-13.2,-13.1,-13.04,-13.03,-13.05,-13.11,-13.21,-13.34,-13.5,-13.69,-13.92,-14.18,-14.46,-14.78,-15.12,-15.5,-15.9,-16.33,-16.79,-17.27,-17.79,-18.33,-18.9,-19.49,-20.11,-20.75,-21.42,-22.1,-22.8,-23.51,-24.22,-24.93,-25.62,-26.29,-26.92,-27.49,-27.99,-28.4,-28.7,-28.89,-28.95],[-10.63,-10.63,-10.63,-10.63,-10.62,-10.62,-10.61,-10.61,-10.6,-10.6,-10.59,-10.59,-10.59,-10.59,-10.59,-10.59,-10.6,-10.62,-10.64,-10.66,-10.69,-10.72,-10.77,-10.81,-10.86,-10.92,-10.98,-11.05,-11.12,-11.19,-11.25,-11.31,-11.36,-11.4,-11.41,-11.4,-11.36,-11.28,-11.16,-10.99,-10.78,-10.51,-10.21,-9.86,-9.48,-9.07,-8.64,-8.2,-7.74,-7.28,-6.83,-6.38,-5.94,-5.51,-5.1,-4.7,-4.32,-3.96,-3.63,-3.31,-3.02,-2.75,-2.5,-2.28,-2.08,-1.9,-1.76,-1.63,-1.54,-1.47,-1.43,-1.41,-1.43,-1.48,-1.55,-1.66,-1.8,-1.98,-2.19,-2.44,-2.72,-3.05,-3.43,-3.85,-4.32,-4.85,-5.44,-6.09,-6.82,-7.63,-8.53,-9.53,-10.64,-11.87,-13.22,-14.66,-16.06,-17.21,-17.77,-17.56,-16.74,-15.65,-14.54,-13.51,-12.6,-11.82,-11.14,-10.57,-10.1,-9.71,-9.4,-9.16,-8.99,-8.88,-8.82,-8.82,-8.88,-8.99,-9.14,-9.35,-9.6,-9.91,-10.26,-10.67,-11.12,-11.63,-12.18,-12.79,-13.44,-14.14,-14.88,-15.65,-16.41,-17.15,-17.8,-18.31,-18.62,-18.71,-18.57,-18.24,-17.78,-17.25,-16.68,-16.13,-15.59,-15.08,-14.61,-14.17,-13.77,-13.41,-13.09,-12.79,-12.53,-12.29,-12.07,-11.88,-11.71,-11.56,-11.43,-11.31,-11.21,-11.12,-11.04,-10.97,-10.91,-10.86,-10.82,-10.78,-10.75,-10.72,-10.7,-10.68,-10.67,-10.66,-10.65,-10.64,-10.63,-10.63,-10.63,-10.62,-10.62],[-29.47,-29.48,-29.51,-29.56,-29.61,-29.65,-29.68,-29.67,-29.6,-29.45,-29.22,-28.89,-28.47,-27.97,-27.41,-26.8,-26.17,-25.53,-24.89,-24.27,-23.67,-23.09,-22.56,-22.05,-21.59,-21.17,-20.79,-20.45,-20.16,-19.91,-19.71,-19.57,-19.48,-19.45,-19.48,-19.58,-19.75,-20.0,-20.35,-20.79,-21.34,-22.0,-22.76,-23.57,-24.32,-24.76,-24.62,-23.78,-22.42,-20.84,-19.22,-17.68,-16.24,-14.9,-13.67,-12.54,-11.49,-10.52,-9.62,-8.78,-8.0,-7.28,-6.6,-5.97,-5.39,-4.84,-4.34,-3.87,-3.45,-3.05,-2.69,-2.37,-2.08,-1.82,-1.59,-1.39,-1.23,-1.09,-0.99,-0.92,-0.89,-0.88,-0.91,-0.98,-1.07,-1.21,-1.38,-1.59,-1.83,-2.13,-2.46,-2.85,-3.29,-3.78,-4.34,-4.96,-5.66,-6.45,-7.35,-8.37,-9.54,-10.91,-12.54,-14.53,-17.06,-20.51,-25.62,-30.12,-24.88,-20.38,-17.38,-15.22,-13.56,-12.24,-11.16,-10.27,-9.53,-8.9,-8.38,-7.94,-7.57,-7.27,-7.02,-6.83,-6.69,-6.59,-6.53,-6.52,-6.53,-6.58,-6.67,-6.78,-6.92,-7.1,-7.3,-7.52,-7.77,-8.05,-8.35,-8.67,-9.02,-9.39,-9.79,-10.2,-10.64,-11.1,-11.58,-12.08,-12.61,-13.16,-13.72,-14.31,-14.93,-15.56,-16.21,-16.89,-17.58,-18.3,-19.04,-19.79,-20.56,-21.34,-22.13,-22.93,-23.72,-24.5,-25.26,-25.98,-26.66,-27.27,-27.82,-28.28,-28.66,-28.96,-29.18,-29.34,-29.45,-29.52,-29.57,-29.59,-29.6],[-38.77,-38.93,-39.43,-40.29,-41.57,-43.25,-44.87,-44.8,-42.37,-39.3,-36.51,-34.11,-32.03,-30.21,-28.58,-27.12,-25.8,-24.58,-23.46,-22.42,-21.45,-20.54,-19.69,-18.9,-18.15,-17.45,-16.79,-16.16,-15.58,-15.03,-14.52,-14.03,-13.59,-13.17,-12.78,-12.43,-12.11,-11.82,-11.57,-11.35,-11.16,-11.01,-10.9,-10.82,-10.79,-10.81,-10.87,-10.98,-11.15,-11.38,-11.69,-12.07,-12.55,-13.15,-13.88,-14.78,-15.9,-17.33,-19.21,-21.8,-25.7,-31.94,-30.62,-24.23,-20.11,-17.17,-14.9,-13.05,-11.48,-10.13,-8.95,-7.9,-6.97,-6.12,-5.36,-4.67,-4.04,-3.48,-2.96,-2.5,-2.08,-1.7,-1.37,-1.07,-0.82,-0.6,-0.41,-0.26,-0.15,-0.07,-0.02,0.0,-0.02,-0.07,-0.15,-0.26,-0.41,-0.6,-0.82,-1.07,-1.36,-1.69,-2.06,-2.47,-2.93,-3.43,-3.98,-4.59,-5.26,-5.99,-6.8,-7.69,-8.68,-9.79,-11.04,-12.47,-14.13,-16.11,-18.57,-21.79,-26.4,-32.62,-29.95,-24.8,-21.5,-19.22,-17.54,-16.25,-15.22,-14.4,-13.73,-13.19,-12.76,-12.42,-12.15,-11.95,-11.82,-11.73,-11.7,-11.72,-11.78,-11.87,-12.01,-12.18,-12.39,-12.63,-12.91,-13.22,-13.55,-13.92,-14.32,-14.75,-15.22,-15.71,-16.23,-16.79,-17.38,-18.01,-18.67,-19.37,-20.1,-20.88,-21.7,-22.57,-23.49,-24.46,-25.48,-26.56,-27.7,-28.91,-30.18,-31.52,-32.92,-34.35,-35.81,-37.23,-38.55,-39.69,-40.57,-41.11,-41.3],[-32.51,-32.56,-32.73,-33.01,-33.42,-33.97,-34.69,-35.61,-36.74,-38.11,-39.58,-40.66,-40.42,-38.69,-36.36,-34.06,-31.97,-30.1,-28.42,-26.9,-25.51,-24.23,-23.04,-21.93,-20.89,-19.92,-18.99,-18.12,-17.29,-16.5,-15.75,-15.03,-14.35,-13.7,-13.08,-12.49,-11.93,-11.4,-10.89,-10.41,-9.95,-9.53,-9.12,-8.75,-8.4,-8.08,-7.78,-7.51,-7.27,-7.05,-6.87,-6.71,-6.59,-6.5,-6.44,-6.42,-6.43,-6.49,-6.58,-6.72,-6.91,-7.16,-7.46,-7.83,-8.27,-8.8,-9.42,-10.17,-11.06,-12.14,-13.45,-15.09,-17.2,-20.02,-23.83,-26.81,-23.8,-19.7,-16.58,-14.2,-12.29,-10.71,-9.38,-8.23,-7.24,-6.36,-5.58,-4.9,-4.28,-3.74,-3.26,-2.83,-2.46,-2.13,-1.85,-1.61,-1.41,-1.25,-1.12,-1.03,-0.98,-0.96,-0.97,-1.01,-1.08,-1.19,-1.33,-1.5,-1.7,-1.93,-2.19,-2.48,-2.81,-3.16,-3.56,-3.98,-4.44,-4.94,-5.48,-6.05,-6.67,-7.34,-8.05,-8.81,-9.63,-10.51,-11.46,-12.48,-13.59,-14.8,-16.13,-17.58,-19.19,-20.96,-22.91,-24.94,-26.8,-27.92,-27.86,-26.93,-25.73,-24.59,-23.61,-22.81,-22.16,-21.65,-21.25,-20.96,-20.76,-20.63,-20.58,-20.59,-20.66,-20.79,-20.96,-21.18,-21.45,-21.76,-22.11,-22.5,-22.92,-23.39,-23.89,-24.42,-24.98,-25.57,-26.19,-26.83,-27.5,-28.17,-28.85,-29.52,-30.19,-30.82,-31.42,-31.96,-32.43,-32.82,-33.1,-33.28,-33.33],[-9.68,-9.67,-9.67,-9.67,-9.66,-9.66,-9.65,-9.64,-9.63,-9.63,-9.62,-9.61,-9.61,-9.61,-9.61,-9.61,-9.62,-9.64,-9.66,-9.69,-9.73,-9.78,-9.84,-9.91,-10.0,-10.1,-10.22,-10.36,-10.52,-10.71,-10.92,-11.16,-11.44,-11.75,-12.1,-12.5,-12.94,-13.44,-14.01,-14.64,-15.35,-16.13,-17.0,-17.92,-18.87,-19.76,-20.42,-20.67,-20.39,-19.65,-18.61,-17.47,-16.33,-15.25,-14.24,-13.33,-12.5,-11.75,-11.08,-10.47,-9.93,-9.46,-9.04,-8.68,-8.37,-8.11,-7.91,-7.75,-7.65,-7.59,-7.58,-7.63,-7.72,-7.87,-8.06,-8.31,-8.62,-8.97,-9.36,-9.79,-10.25,-10.7,-11.11,-11.44,-11.63,-11.64,-11.44,-11.05,-10.49,-9.82,-9.1,-8.36,-7.63,-6.93,-6.27,-5.65,-5.07,-4.55,-4.07,-3.63,-3.24,-2.88,-2.57,-2.3,-2.06,-1.86,-1.7,-1.56,-1.46,-1.39,-1.35,-1.34,-1.36,-1.41,-1.48,-1.59,-1.72,-1.87,-2.05,-2.26,-2.49,-2.75,-3.03,-3.34,-3.67,-4.02,-4.4,-4.8,-5.21,-5.65,-6.11,-6.58,-7.06,-7.55,-8.04,-8.53,-9.01,-9.48,-9.92,-10.32,-10.68,-10.99,-11.25,-11.44,-11.58,-11.65,-11.68,-11.66,-11.6,-11.52,-11.41,-11.3,-11.17,-11.04,-10.91,-10.79,-10.67,-10.55,-10.45,-10.35,-10.26,-10.18,-10.1,-10.04,-9.98,-9.93,-9.88,-9.84,-9.81,-9.78,-9.76,-9.74,-9.72,-9.7,-9.69,-9.68,-9.68,-9.67,-9.67,-9.67,-9.66],[-29.67,-29.72,-29.85,-30.05,-30.3,-30.55,-30.74,-30.77,-30.55,-30.02,-29.21,-28.18,-27.03,-25.83,-24.65,-23.5,-22.41,-21.38,-20.41,-19.5,-18.64,-17.84,-17.09,-16.39,-15.73,-15.12,-14.55,-14.01,-13.51,-13.05,-12.62,-12.23,-11.86,-11.53,-11.24,-10.97,-10.74,-10.54,-10.37,-10.23,-10.13,-10.06,-10.03,-10.03,-10.07,-10.15,-10.28,-10.45,-10.67,-10.94,-11.26,-11.66,-12.12,-12.66,-13.3,-14.04,-14.91,-15.94,-17.17,-18.67,-20.55,-22.99,-26.4,-31.57,-35.48,-29.79,-25.29,-22.27,-20.06,-18.36,-17.0,-15.9,-15.0,-14.26,-13.66,-13.19,-12.82,-12.56,-12.41,-12.35,-12.39,-12.53,-12.79,-13.17,-13.69,-14.36,-15.23,-16.32,-17.7,-19.44,-21.57,-23.72,-24.37,-22.49,-19.76,-17.25,-15.13,-13.34,-11.81,-10.48,-9.32,-8.29,-7.38,-6.56,-5.82,-5.16,-4.57,-4.03,-3.55,-3.11,-2.72,-2.38,-2.07,-1.8,-1.57,-1.37,-1.2,-1.06,-0.95,-0.87,-0.81,-0.78,-0.77,-0.79,-0.84,-0.9,-0.99,-1.1,-1.23,-1.38,-1.56,-1.75,-1.96,-2.19,-2.44,-2.71,-3.0,-3.31,-3.64,-3.98,-4.35,-4.73,-5.13,-5.55,-5.99,-6.44,-6.92,-7.41,-7.93,-8.46,-9.02,-9.6,-10.19,-10.82,-11.46,-12.13,-12.82,-13.53,-14.28,-15.05,-15.85,-16.68,-17.54,-18.42,-19.34,-20.29,-21.26,-22.26,-23.26,-24.27,-25.27,-26.23,-27.12,-27.93,-28.62,-29.18,-29.61,-29.91,-30.11,-30.21,-30.25],[-6.45,-6.46,-6.48,-6.51,-6.56,-6.62,-6.69,-6.77,-6.88,-6.99,-7.12,-7.27,-7.43,-7.62,-7.82,-8.04,-8.28,-8.55,-8.84,-9.16,-9.5,-9.88,-10.29,-10.74,-11.23,-11.77,-12.35,-13.0,-13.71,-14.51,-15.39,-16.39,-17.51,-18.81,-20.33,-22.15,-24.39,-27.26,-31.11,-35.35,-34.28,-30.22,-27.1,-24.85,-23.15,-21.84,-20.82,-20.03,-19.41,-18.96,-18.66,-18.49,-18.46,-18.57,-18.82,-19.24,-19.84,-20.68,-21.82,-23.37,-25.53,-28.73,-33.63,-35.4,-29.52,-25.05,-21.87,-19.42,-17.44,-15.78,-14.36,-13.12,-12.03,-11.07,-10.21,-9.45,-8.77,-8.16,-7.62,-7.15,-6.74,-6.38,-6.08,-5.83,-5.63,-5.48,-5.39,-5.34,-5.35,-5.42,-5.54,-5.72,-5.96,-6.26,-6.64,-7.1,-7.65,-8.31,-9.09,-10.02,-11.13,-12.49,-14.19,-16.41,-19.5,-24.5,-36.21,-28.12,-21.18,-17.33,-14.66,-12.64,-11.01,-9.67,-8.53,-7.55,-6.69,-5.94,-5.28,-4.7,-4.18,-3.72,-3.31,-2.95,-2.63,-2.35,-2.1,-1.89,-1.71,-1.56,-1.43,-1.33,-1.25,-1.2,-1.16,-1.14,-1.15,-1.17,-1.2,-1.25,-1.32,-1.4,-1.49,-1.59,-1.7,-1.83,-1.96,-2.1,-2.25,-2.41,-2.57,-2.74,-2.91,-3.09,-3.27,-3.45,-3.63,-3.82,-4.0,-4.18,-4.37,-4.55,-4.72,-4.89,-5.06,-5.22,-5.38,-5.53,-5.67,-5.8,-5.93,-6.04,-6.14,-6.24,-6.32,-6.39,-6.44,-6.49,-6.52,-6.54,-6.55],[-1.9,-1.9,-1.91,-1.92,-1.93,-1.95,-1.97,-2.0,-2.03,-2.07,-2.11,-2.16,-2.21,-2.27,-2.34,-2.41,-2.49,-2.58,-2.68,-2.78,-2.9,-3.02,-3.16,-3.31,-3.47,-3.64,-3.83,-4.03,-4.24,-4.47,-4.72,-4.99,-5.28,-5.59,-5.91,-6.26,-6.63,-7.03,-7.44,-7.88,-8.34,-8.82,-9.31,-9.81,-10.31,-10.79,-11.26,-11.68,-12.05,-12.34,-12.55,-12.66,-12.68,-12.61,-12.48,-12.3,-12.1,-11.88,-11.67,-11.47,-11.3,-11.17,-11.07,-11.02,-11.02,-11.07,-11.18,-11.34,-11.58,-11.88,-12.25,-12.71,-13.26,-13.9,-14.65,-15.5,-16.46,-17.51,-18.57,-19.5,-20.07,-20.06,-19.45,-18.44,-17.27,-16.11,-15.02,-14.04,-13.17,-12.41,-11.75,-11.18,-10.7,-10.3,-9.98,-9.73,-9.55,-9.43,-9.39,-9.42,-9.51,-9.67,-9.91,-10.23,-10.62,-11.1,-11.67,-12.34,-13.1,-13.95,-14.87,-15.8,-16.6,-17.09,-17.07,-16.51,-15.55,-14.39,-13.2,-12.05,-10.98,-10.0,-9.1,-8.29,-7.55,-6.87,-6.26,-5.7,-5.19,-4.73,-4.31,-3.92,-3.58,-3.26,-2.97,-2.71,-2.48,-2.27,-2.09,-1.92,-1.77,-1.64,-1.53,-1.44,-1.36,-1.29,-1.23,-1.19,-1.16,-1.13,-1.12,-1.11,-1.12,-1.13,-1.14,-1.16,-1.19,-1.22,-1.25,-1.29,-1.33,-1.37,-1.41,-1.45,-1.5,-1.54,-1.58,-1.63,-1.67,-1.7,-1.74,-1.77,-1.81,-1.83,-1.86,-1.88,-1.9,-1.91,-1.92,-1.93,-1.93]],"peaks":[-62.8,-53.0,-42.8,-28.0,-19.0,-9.2,1.0,11.2,20.8,31.8,45.5,61.2],"words":[[3,2,3,2],[1,3,2,0],[1,0,2,1],[2,1,0,3],[2,1,0,0],[2,2,1,1],[1,1,1,1],[1,1,2,2],[1,1,2,3],[2,3,0,1],[1,2,0,1],[2,3,1,3]],"meas":{"-60":[-50,-53.03,-48.97,-59.89,-55.05,-66.18,-50.82,-51.13,-50.61,-56.03,-69.18,-58.45],"-45":[-54.03,-54.79,-48.76,-53.89,-57.13,-62.03,-50.97,-49.26,-52.47,-56.08,-63.86,-53.08],"-22":[-53.89,-55.11,-57.63,-52.08,-53.95,-49.21,-70.85,-53.84,-54.03,-53.08,-56.79,-50.18],"0":[-50.11,-53.45,-54.03,-53.95,-54.39,-48.79,-50.03,-56.08,-67.82,-54.39,-51.68,-55.05],"22":[-60.84,-51.05,-58.05,-54.21,-50.08,-60.66,-52.5,-53.82,-53.05,-54.34,-61.55,-55],"45":[-61.55,-51.39,-63.45,-54.16,-57.97,-53.08,-52.89,-55.05,-52.71,-48.95,-48.03,-57.66],"60":[-55.16,-56.63,-77.58,-51.21,-57.05,-58.29,-55.92,-55.79,-51.32,-51.68,-48.92,-52.46]},"pred":{"-60":1,"-45":2,"-22":3,"0":6,"22":8,"45":10,"60":11},"modes":{"0":{"fixed":-50.0,"adapt":[[5,null],[5,null],[5,null],[5,null],[5,null],[5,null]],"ml":[[6,384],[5,381],[6,368],[5,381],[6,367],[5,381]]},"-45":{"fixed":-51.0,"adapt":[[2,null],[2,null],[2,null],[2,null],[2,null],[2,null]],"ml":[[1,391],[7,378],[7,374],[7,376],[7,379],[7,376]]}}};
+const NB = 12, ANG = []; for (let a = -90; a <= 90; a++) ANG.push(a);
+const $ = id => document.getElementById(id);
+const state = { beam: null, rssi: null, mode: null, dir: null, truth: null, levels: new Array(NB).fill(null), trace: [], decisions: [] };
+
+// ---------- bars
+const bars = $('bars');
+for (let b = 0; b < NB; b++) {
+  const el = document.createElement('div'); el.className = 'bar'; el.id = 'bar' + b;
+  el.innerHTML = `<span class="name">${b}</span><div class="track"><div class="fill"></div></div><span class="val">–</span>`;
+  bars.appendChild(el);
+}
+function renderBars() {
+  const lv = state.levels.filter(v => v !== null);
+  const top = lv.length ? Math.max(...lv) : -40;
+  for (let b = 0; b < NB; b++) {
+    const el = $('bar' + b), v = state.levels[b];
+    el.classList.toggle('active', b === state.beam);
+    el.querySelector('.fill').style.width = v === null ? '0%' : Math.max(3, 100 * (1 - (top - v) / 25)) + '%';
+    el.querySelector('.val').textContent = v === null ? '–' : v.toFixed(1);
+  }
+}
+
+// ---------- direction estimate: match beam levels to predicted patterns (nulls floored 15 dB below the peak)
+const FLOOR = -15;
+function estimate(levels) {
+  const idx = []; for (let b = 0; b < NB; b++) if (levels[b] !== null) idx.push(b);
+  if (idx.length < 4) return null;
+  const mm = idx.reduce((s, b) => s + levels[b], 0) / idx.length;
+  let best = null;
+  for (let j = 0; j < ANG.length; j++) {
+    if (Math.abs(ANG[j]) > 70) continue;
+    const col = idx.map(b => Math.max(D.pat[b][j], FLOOR));
+    const pm = col.reduce((s, v) => s + v, 0) / col.length;
+    let e = 0; idx.forEach((b, k) => { const d = (levels[b] - mm) - (col[k] - pm); e += d * d; });
+    if (!best || e < best.e) best = { a: ANG[j], e };
+  }
+  return best.a;
+}
+
+// ---------- drawing
+function fit(c) { const r = c.getBoundingClientRect(), s = devicePixelRatio || 1; c.width = r.width * s; c.height = r.height * s; const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, 0, 0); return [g, r.width, r.height]; }
+function drawPolar() {
+  const [g, W, H] = fit($('polar'));
+  g.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H - 34, R = Math.min(W / 2 - 30, H - 60);
+  const toXY = (a, r) => [cx - r * Math.sin(a * Math.PI / 180), cy - r * Math.cos(a * Math.PI / 180)];
+  g.strokeStyle = '#2C3B5C'; g.lineWidth = 1; g.fillStyle = '#A9B4C8'; g.font = '12px Segoe UI, sans-serif'; g.textAlign = 'center';
+  for (const f of [1 / 3, 2 / 3, 1]) { g.beginPath(); g.arc(cx, cy, R * f, -Math.PI, 0); g.stroke(); }
+  for (let a = -90; a <= 90; a += 15) { const [x, y] = toXY(a, R); g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); const [tx, ty] = toXY(a, R + 14); g.fillText((a > 0 ? '+' : '') + a + '°', tx, ty + 4); }
+  const rOf = v => R * Math.max(0, (Math.max(v, -30) + 30) / 30);
+  for (let b = 0; b < NB; b++) {
+    const act = b === state.beam;
+    g.beginPath();
+    ANG.forEach((a, j) => { const [x, y] = toXY(a, rOf(D.pat[b][j])); j ? g.lineTo(x, y) : g.moveTo(x, y); });
+    g.strokeStyle = act ? '#8FD9B0' : 'rgba(111,168,255,0.28)'; g.lineWidth = act ? 3 : 1; g.stroke();
+    if (act) { g.fillStyle = 'rgba(143,217,176,0.12)'; g.lineTo(cx, cy); g.fill(); }
+  }
+  for (let b = 0; b < NB; b++) { const [x, y] = toXY(D.peaks[b], R - 14); g.fillStyle = b === state.beam ? '#8FD9B0' : '#A9B4C8'; g.font = (b === state.beam ? 'bold ' : '') + '12px Segoe UI, sans-serif'; g.fillText(String(b), x, y); }
+  if (state.dir !== null) {
+    const [x, y] = toXY(state.dir, R * 0.92); g.setLineDash([6, 5]); g.strokeStyle = '#F4A259'; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); g.setLineDash([]);
+  }
+  if (state.truth !== null) {
+    const [x, y] = toXY(state.truth, R * 0.78); g.fillStyle = '#F4A259';
+    g.beginPath(); g.arc(x, y, 9, 0, 2 * Math.PI); g.fill();
+    g.fillStyle = '#0F1A30'; g.font = 'bold 11px Segoe UI'; g.fillText('D', x, y + 4);
+  }
+  g.fillStyle = '#EEF1F6'; for (let e = 0; e < 4; e++) { g.beginPath(); g.arc(cx + (e - 1.5) * 18, cy + 12, 5, 0, 2 * Math.PI); g.fill(); }
+  g.fillStyle = '#A9B4C8'; g.font = '11px Segoe UI'; g.textAlign = 'right'; g.fillText('element 4', cx - 34, cy + 16); g.textAlign = 'left'; g.fillText('element 1', cx + 34, cy + 16);
+}
+function drawTrace() {
+  const [g, W, H] = fit($('trace')); g.clearRect(0, 0, W, H);
+  const t = state.trace.slice(-60); if (!t.length) return;
+  const lo = -80, hi = -35, y = v => H - 18 - (H - 26) * (Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo);
+  g.strokeStyle = '#2C3B5C'; g.fillStyle = '#A9B4C8'; g.font = '11px Segoe UI'; g.textAlign = 'left';
+  for (const v of [-80, -65, -50, -35]) { g.beginPath(); g.moveTo(34, y(v)); g.lineTo(W, y(v)); g.stroke(); g.fillText(v, 0, y(v) + 4); }
+  const dx = (W - 40) / 59;
+  t.forEach((p, i) => { g.fillStyle = p.mode === 'sweep' ? 'rgba(111,168,255,.9)' : '#8FD9B0'; g.beginPath(); g.arc(40 + i * dx, y(p.rssi), 3, 0, 2 * Math.PI); g.fill(); });
+}
+function renderAll() {
+  $('vBeam').textContent = state.beam ?? '–';
+  $('vRssi').textContent = state.rssi ?? '–';
+  $('vDir').textContent = state.dir === null ? '–' : (state.dir > 0 ? '+' : '') + state.dir + '°';
+  $('vMode').textContent = state.mode ?? '–';
+  $('log').textContent = state.decisions.length ? state.decisions.slice(-8).join('\n') : 'No decisions yet.';
+  renderBars(); drawPolar(); drawTrace();
+}
+addEventListener('resize', renderAll);
+
+// ---------- log parsing (shared by live, paste)
+const EMA = 0.35;
+function feedLine(line) {
+  line = line.trim(); if (!line) return;
+  let m = line.match(/-> beam (\d+)(?: \((\d+) us\))?/);
+  if (m) { state.decisions.push((line.startsWith('#ML') ? 'ML' : 'Adaptive') + ' → beam ' + m[1] + (m[2] ? '  (' + m[2] + ' µs)' : '')); return; }
+  const p = line.split(','); if (p.length !== 7) return;
+  const b = parseInt(p[3]), r = parseInt(p[4]); if (isNaN(b) || isNaN(r) || b < 0 || b >= NB || p[6] !== '1') return;
+  state.beam = b; state.rssi = r; state.mode = { sweep: 'Sweep', fixed: 'Fixed', adapt: 'Adaptive', ml: 'ML' }[p[2]] || p[2];
+  state.levels[b] = state.levels[b] === null ? r : (1 - EMA) * state.levels[b] + EMA * r;
+  state.trace.push({ rssi: r, mode: p[2] });
+  state.dir = estimate(state.levels);
+}
+
+// ---------- replay of the outdoor test
+let timer = null;
+function stopReplay() { if (timer) { clearTimeout(timer); timer = null; } }
+function replay() {
+  stopReplay(); $('status').textContent = 'Replaying outdoor test'; $('status').className = 'status replay';
+  const angles = Object.keys(D.meas).map(Number);
+  const steps = [];
+  for (const a of angles) {
+    for (let k = 0; k < 2; k++) for (let b = 0; b < NB; b++) steps.push({ a, b, r: D.meas[a][b], mode: 'sweep' });
+    const best = D.meas[a].indexOf(Math.max(...D.meas[a]));
+    steps.push({ a, end: true, best });
+  }
+  let i = 0;
+  const tick = () => {
+    if (i >= steps.length) { $('status').textContent = 'Replay finished'; $('status').className = 'status'; return; }
+    const s = steps[i++];
+    if (s.b === 0 && s.mode === 'sweep' && (i === 1 || steps[i - 2].end)) { state.levels.fill(null); state.decisions = []; }
+    state.truth = s.a;
+    if (s.end) {
+      state.beam = s.best; state.rssi = D.meas[s.a][s.best]; state.mode = 'Hold';
+      state.decisions.push(`Drone at ${s.a > 0 ? '+' : ''}${s.a}°: strongest beam ${s.best}, predicted ${D.pred[s.a]}`);
+      const md = D.modes[String(s.a)];
+      if (md) { md.adapt.slice(0, 2).forEach(d => state.decisions.push(`  adaptive → beam ${d[0]}`)); md.ml.slice(0, 2).forEach(d => state.decisions.push(`  ML → beam ${d[0]} (${d[1]} µs)`)); }
+      $('caption').textContent = `Drone at ${s.a > 0 ? '+' : ''}${s.a}° (3.5 m, measured outdoors)`;
+      renderAll(); timer = setTimeout(tick, 2600); return;
+    }
+    state.beam = s.b; state.rssi = s.r; state.mode = 'Sweep';
+    state.levels[s.b] = s.r; state.trace.push({ rssi: s.r, mode: 'sweep' });
+    state.dir = estimate(state.levels);
+    $('caption').textContent = `Drone at ${s.a > 0 ? '+' : ''}${s.a}° · sweeping the 12 beams`;
+    renderAll(); timer = setTimeout(tick, 110);
+  };
+  tick();
+}
+$('btnReplay').onclick = replay;
+
+// ---------- paste a log
+$('btnPaste').onclick = () => $('dlg').showModal();
+$('dlgCancel').onclick = () => $('dlg').close();
+$('dlgGo').onclick = () => {
+  stopReplay(); Object.assign(state, { truth: null, levels: new Array(NB).fill(null), trace: [], decisions: [] });
+  $('txt').value.split(/\r?\n/).forEach(feedLine);
+  $('status').textContent = 'Showing pasted log'; $('status').className = 'status';
+  $('caption').textContent = 'Pasted log: direction estimated from the beam levels';
+  $('dlg').close(); renderAll();
+};
+
+// ---------- live over Web Serial
+let port = null, writer = null;
+$('btnConnect').onclick = async () => {
+  if (!('serial' in navigator)) { alert('Live mode needs Chrome or Edge on a computer (Web Serial).'); return; }
+  try {
+    port = await navigator.serial.requestPort(); await port.open({ baudRate: 115200 });
+    stopReplay(); Object.assign(state, { truth: null, levels: new Array(NB).fill(null), trace: [], decisions: [] });
+    $('status').textContent = 'Live'; $('status').className = 'status live';
+    $('caption').textContent = 'Live: direction estimated from the beam levels';
+    document.querySelectorAll('[data-cmd]').forEach(b => b.disabled = false);
+    writer = port.writable.getWriter();
+    const reader = port.readable.pipeThrough(new TextDecoderStream()).getReader();
+    let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += value; let k; while ((k = buf.indexOf('\n')) >= 0) { feedLine(buf.slice(0, k)); buf = buf.slice(k + 1); }
+      renderAll();
+    }
+  } catch (e) { $('status').textContent = 'Disconnected'; $('status').className = 'status'; }
+};
+document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = async () => { if (writer) await writer.write(new TextEncoder().encode(b.dataset.cmd + '\n')); });
+
+renderAll();
+</script>
+</body>
+</html>

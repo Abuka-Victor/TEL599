@@ -1,0 +1,29 @@
+{
+ "test": "Stage 4 drone LoRa link, drone on desk, props off",
+ "runs": [
+  {
+   "run": 1,
+   "received": 60,
+   "expected": 60,
+   "pdr": 100.0,
+   "dur_s": 11.6,
+   "rssi_mean": -53.6,
+   "rssi_min": -55,
+   "rssi_max": -51,
+   "snr_mean": 9.74,
+   "snr_min": 9.25
+  },
+  {
+   "run": 2,
+   "received": 804,
+   "expected": 814,
+   "pdr": 98.77,
+   "dur_s": 160.2,
+   "rssi_mean": -54.9,
+   "rssi_min": -59,
+   "rssi_max": -50,
+   "snr_mean": 9.76,
+   "snr_min": 7.0
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+ERC report (2026-12-11T01:17:35, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+
+***** Sheet /Power and USB/
+
+***** Sheet /ESP32-S3 Controller/
+
+***** Sheet /Combiner and LoRa Receiver/
+
+***** Sheet /Phase Shifter Channel 1/
+
+***** Sheet /Phase Shifter Channel 2/
+
+***** Sheet /Phase Shifter Channel 3/
+
+***** Sheet /Phase Shifter Channel 4/
+
+ ** ERC messages: 0  Errors 0  Warnings 0
+
+ ** Ignored checks:
+    - Global label only appears once in the schematic
+    - Four connection points are joined together
+    - Assigned footprint doesn't match footprint filters

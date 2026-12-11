@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "FYP_Board")(type "KiCad")(uri "${KIPRJMOD}/lib/FYP_Board.kicad_sym")(options "")(descr "Project symbols"))
+)

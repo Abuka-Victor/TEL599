@@ -1,0 +1,13 @@
+{
+ "acc_float32": 0.8224,
+ "acc_int8": 0.8196,
+ "acc_strongest_sounded": 0.3904,
+ "acc_fixed_broadside": 0.114,
+ "mean_penalty_int8_db": 0.26,
+ "p90_penalty_int8_db": 0.36,
+ "mean_penalty_greedy_db": 1.53,
+ "mean_penalty_fixed_db": 9.03,
+ "tflite_int8_bytes": 4168,
+ "input_scale": 0.010294008068740368,
+ "input_zero": -6
+}
